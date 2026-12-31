@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ClearSwamp = exports.COMPLETE = void 0;
+const core_pending_effect_1 = require("@civ-clone/core-pending-effect");
 const RuleRegistry_1 = require("@civ-clone/core-rule/RuleRegistry");
 const TerrainFeatureRegistry_1 = require("@civ-clone/core-terrain-feature/TerrainFeatureRegistry");
 const Turn_1 = require("@civ-clone/core-turn-based-game/Turn");
@@ -18,8 +19,8 @@ class ClearSwamp extends DelayedAction_1.default {
      * `terrainFeatureRegistry` is no longer used: the rule set's `TerrainChanged`
      * rules move the square's features. It stays so the signature doesn't change.
      */
-    constructor(from, to, unit, ruleRegistry = RuleRegistry_1.instance, terrainFeatureRegistry = TerrainFeatureRegistry_1.instance, turn = Turn_1.instance) {
-        super(from, to, unit, ruleRegistry, turn);
+    constructor(from, to, unit, ruleRegistry = RuleRegistry_1.instance, terrainFeatureRegistry = TerrainFeatureRegistry_1.instance, turn = Turn_1.instance, pendingEffects = core_pending_effect_1.instance) {
+        super(from, to, unit, ruleRegistry, turn, pendingEffects);
     }
     perform() {
         const [moveCost] = this.ruleRegistry()
@@ -66,7 +67,7 @@ ClearSwamp.result = Grassland_1.default;
     handler: exports.COMPLETE,
     // Built from the game the unit is loaded into, so finishing after a load writes where that game looks
     //  (civ-clone/web-renderer#248).
-    action: (unit, context) => new ClearSwamp(unit.tile(), unit.tile(), unit, context.rules, context.terrainFeatures, context.turn),
+    action: (unit, context) => new ClearSwamp(unit.tile(), unit.tile(), unit, context.rules, context.terrainFeatures, context.turn, context.pendingEffects),
     complete: (unit, pendingEffect, action) => ClearSwamp.complete(action),
 });
 exports.default = ClearSwamp;
